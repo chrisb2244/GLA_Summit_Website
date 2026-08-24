@@ -5,6 +5,7 @@ import { ProfileForm } from './ProfileForm';
 import { EmailAddresses } from './EmailAddresses';
 import { listAccountAddresses } from './emailAddressService';
 import { getUser } from '@/lib/supabase/userFunctions';
+import { AvailabilitySection } from './availability/AvailabilitySection';
 
 const Wrapper: React.FC<PropsWithChildren> = (props) => {
   return <div className='mb-4 flex flex-col'>{props.children}</div>;
@@ -76,6 +77,9 @@ const ProfilePage_FormWrapper = async () => {
         email={user.email ?? 'Email Not Found'}
       />
       <EmailAddresses addresses={addresses} />
+      <Suspense>
+        <AvailabilitySection userId={user.id} />
+      </Suspense>
     </>
   );
 };
