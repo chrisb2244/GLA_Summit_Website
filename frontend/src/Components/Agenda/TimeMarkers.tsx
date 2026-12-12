@@ -1,14 +1,10 @@
-import {
-  formatAgendaTime,
-  startsNewDay,
-  type AgendaZone
-} from './agendaFormatting';
+import { formatTime, isSameDay, type Clock } from '@/lib/zonedTime';
 
 export type TimeMarkerProps = {
   startDate: Date;
   durationInHours?: number;
   pixelsPerMinute: number;
-  zone: AgendaZone;
+  clock: Clock;
 };
 
 /**
@@ -36,7 +32,7 @@ export const TimeMarkers = (props: TimeMarkerProps) => {
       {markers.map(({ time, position }, idx, markersArray) => {
         const previousTime = idx > 0 ? markersArray[idx - 1].time : null;
         const isNewDay =
-          previousTime !== null && startsNewDay(time, previousTime, props.zone);
+          previousTime !== null && !isSameDay(time, previousTime, props.clock);
         return (
           <span
             key={time.getTime()}
@@ -45,7 +41,7 @@ export const TimeMarkers = (props: TimeMarkerProps) => {
             }`}
             style={{ top: `calc(${position}px - 0.75em)` }}
           >
-            {formatAgendaTime(time, props.zone)}
+            {formatTime(time, props.clock)}
           </span>
         );
       })}
