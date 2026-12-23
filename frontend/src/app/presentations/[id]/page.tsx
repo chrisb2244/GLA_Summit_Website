@@ -90,10 +90,7 @@ const PresentationsForYearPageContent = async (props: PageProps) => {
         return { ...p, pageLink: `/presenters/${p.id}` };
       });
 
-      // Allow masking the schedule for 2025
-      const mask = false; // data.year === '2025';
-      const scheduledFor = mask ? null : data.scheduled_for;
-      const schedule = calculateSchedule(type, scheduledFor);
+      const schedule = calculateSchedule(type, data.scheduled_for);
 
       presentation = {
         title: data.title,
