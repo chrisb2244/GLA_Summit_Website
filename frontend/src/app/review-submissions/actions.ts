@@ -277,6 +277,11 @@ export const downloadSharableSubmissionContent = async (
     .from('profiles')
     .select('id, firstname, lastname, avatar_url, bio')
     .in('id', presenterIds)
+    // Same order as the SQL presenter lists: submitter (moved to the top
+    // below), then last name, with first name and id breaking ties.
+    .order('lastname')
+    .order('firstname')
+    .order('id')
     .then((res) => {
       // If error, return the original response
       if (!res.data) {
