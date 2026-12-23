@@ -2,7 +2,8 @@ import { Metadata } from 'next';
 import { SponsorBar } from './_rootElements/SponsorBar';
 import { SubmitPresentationButton } from './_homepage/SubmitPresentationButton';
 // import { Button } from '@/Components/Form/Button';
-import { CAN_SUBMIT_PRESENTATION } from './configConstants';
+import { formatEventStartDay, formatEventStartTime } from '@/lib/eventDates';
+import { CAN_SUBMIT_PRESENTATION, ticketYear } from './configConstants';
 import { siteTitle } from './sharedMetadata';
 // import { Countdown } from './_rootElements/Countdown'
 
@@ -62,7 +63,9 @@ export default async function Page() {
       <p className='prose-lg text-center'>
         The GLA&nbsp;Summit Organizers are excited to announce the next
         GLA&nbsp;Summit, scheduled for 24 hours starting at{' '}
-        <span className='whitespace-nowrap'>14 June 2027 12:00 UTC!</span>
+        <span className='whitespace-nowrap'>
+          {formatEventStartDay(ticketYear)} {formatEventStartTime(ticketYear)}!
+        </span>
       </p>
       <p>
         We are excited to welcome advanced LabVIEW developers and Architects

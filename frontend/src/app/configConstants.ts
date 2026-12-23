@@ -54,12 +54,13 @@ export const AGENDA_IS_CURRENT: boolean = false;
 
 // Cache-busting version for the generated ticket OG image (/api/ticket).
 // It is not part of the signed data, so it does not affect token validation.
-export const TICKET_DESIGN_VERSION = 1;
+export const TICKET_DESIGN_VERSION = 2;
 
 // Summit start dates (all events run 24 hours from 12:00 UTC).
 // Sources: https://labviewwiki.org/wiki/GLA_Summit and year subpages.
 // Keyed by every SummitYear, so adding a year to the enum forces an entry here.
 // Month values are 0-based (5 -> June, 7 -> August).
+// Read these through src/lib/eventDates.ts, which also formats them.
 export const summitStartDates: Record<SummitYear, Date> = {
   '2020': new Date(Date.UTC(2020, 10, 9, 12, 0, 0)), // 9 Nov 2020
   '2021': new Date(Date.UTC(2021, 10, 15, 12, 0, 0)), // 15 Nov 2021
@@ -69,12 +70,6 @@ export const summitStartDates: Record<SummitYear, Date> = {
   '2026': new Date(Date.UTC(2026, 7, 31, 12, 0, 0)), // 31 Aug 2026
   '2027': new Date(Date.UTC(2027, 5, 14, 12, 0, 0)) // 14 Jun 2027
 };
-
-// Start of the event that the site header, tickets, the event .ics file and the
-// ticket image describe. The agenda uses summitStartDates[currentDisplayYear]
-// instead, so announcing the next event does not shift the schedule still being
-// displayed.
-export const startDate = summitStartDates[ticketYear];
 
 // Event-platform link for ticketYear, used as the URL/location of the event
 // .ics file. Until the platform event exists this points at the website;

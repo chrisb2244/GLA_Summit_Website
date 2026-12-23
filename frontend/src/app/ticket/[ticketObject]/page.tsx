@@ -1,10 +1,7 @@
 import type { Metadata, NextPage } from 'next';
 import { IMG_HEIGHT, IMG_WIDTH } from '@/app/api/ticket/constants';
-import {
-  summitStartDates,
-  ticketYear,
-  TICKET_DESIGN_VERSION
-} from '@/app/configConstants';
+import { ticketYear, TICKET_DESIGN_VERSION } from '@/app/configConstants';
+import { formatEventDates } from '@/lib/eventDates';
 import {
   checkToken,
   getTicketYear,
@@ -215,27 +212,6 @@ const TicketPageContent: NextPage<PageProps> = async ({
     </div>
   );
 
-  const startDate = summitStartDates[year];
-  const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
-  const startMonth = startDate.toLocaleDateString('en-US', { month: 'long' });
-  const endMonth = endDate.toLocaleDateString('en-US', { month: 'long' });
-  const getSuffixedDate = (date: number) => {
-    if (date === 1 || date === 21 || date === 31) return `${date}st`;
-    if (date === 2 || date === 22) return `${date}nd`;
-    if (date === 3 || date === 23) return `${date}rd`;
-    return `${date}th`;
-  };
-  const dateString =
-    startMonth === endMonth
-      ? `the ${getSuffixedDate(startDate.getDate())} and ${getSuffixedDate(
-          endDate.getDate()
-        )} of ${startMonth}`
-      : `the ${getSuffixedDate(
-          startDate.getDate()
-        )} of ${startMonth} and the ${getSuffixedDate(
-          endDate.getDate()
-        )} of ${endMonth}`;
-
   return (
     <div className='mx-auto my-2 flex flex-col items-center text-xl'>
       <div className='relative mx-auto my-4 max-w-full md:max-w-[700px]'>
@@ -270,7 +246,7 @@ const TicketPageContent: NextPage<PageProps> = async ({
       ) : (
         <div className='flex flex-col items-center'>
           <h3>You&apos;re all set to go!</h3>
-          <p>We can&apos;t wait to see you on {dateString}</p>
+          <p>We can&apos;t wait to see you on {formatEventDates(year)}</p>
           {icsElem}
           {shareElements}
         </div>

@@ -12,7 +12,8 @@ import type { SummitYear } from '@/lib/databaseModels';
  *
  * Unlike submissions, whose length is derived from `presentation_type`, these
  * carry an explicit `start`/`end`. Both are ISO 8601 in UTC, matching the
- * `scheduled_for` values in the database and `startDate` in configConstants.
+ * `scheduled_for` values in the database and `summitStartDates` in
+ * configConstants.
  *
  * Source: the 2026 schedule export from the event platform.
  */
