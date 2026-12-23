@@ -29,13 +29,14 @@ export const ORGANIZER_VOTING: boolean = false;
 export const currentDisplayYear: SummitYear = '2026';
 
 // The year for which presentation submissions are currently open.
-// Also controls the subjects in registration and login emails.
+// Also the year named in emails about submissions and their outcome.
 // Update before opening presentation submissions.
 export const submissionsForYear: SummitYear = '2026';
 
 // The year for which tickets are currently being issued.
 // Also governs the homepage metadata,
 // the event date in the site header,
+// the year in account emails (login, registration, address changes),
 // the OG image generation for the homepage,
 // and the ICS file subject for the overall event.
 // Update when effectively transitioning the site to reflect primarily a new event year.
