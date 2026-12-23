@@ -1,7 +1,8 @@
 // This file must only use elements that can be rendered by next/og.
 // See https://github.com/vercel/satori for more information.
 
-import { ticketYear, startDate } from '@/app/configConstants';
+import { summitStartDates } from '@/app/configConstants';
+import type { SummitYear } from '@/lib/databaseModels';
 
 type TicketProps = {
   firstName: string;
@@ -10,10 +11,12 @@ type TicketProps = {
   logoData: string;
   isPresenter: boolean;
   titles: string[] | null | undefined;
+  year: SummitYear;
 };
 
 export const Ticket = (props: TicketProps) => {
-  const { firstName, lastName, ticketNumber, isPresenter, logoData } = props;
+  const { firstName, lastName, ticketNumber, isPresenter, logoData, year } =
+    props;
 
   // Titles as a list if the user is a presenter
   // Return a placeholder div otherwise to ensure spacing.
@@ -29,6 +32,7 @@ export const Ticket = (props: TicketProps) => {
     </div>
   );
 
+  const startDate = summitStartDates[year];
   const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
   const dateString = `${startDate.toLocaleDateString('en-US', {
     month: 'long',
@@ -51,7 +55,7 @@ export const Ticket = (props: TicketProps) => {
           <h2 tw='my-1'>
             I&apos;M {isPresenter ? 'PRESENTING AT' : 'ATTENDING'} THE
           </h2>
-          <h1 tw='my-1'>GLA SUMMIT {ticketYear}</h1>
+          <h1 tw='my-1'>GLA SUMMIT {year}</h1>
           <div tw='border-2 border-white w-full h-0.5 my-2' />
           <h4 tw='my-0'>A Global LabVIEW and Automated Test Conference</h4>
         </div>

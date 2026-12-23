@@ -1,4 +1,13 @@
+import { isSummitYear, type SummitYear } from '@/lib/databaseModels';
 import type { TicketData, TransferObject } from './page';
+
+// Tickets carry their year since the 2027 event. Links shared before that have
+// none, and the most recent ones are for 2026.
+const UNDATED_TICKET_YEAR: SummitYear = '2026';
+
+/** The event a ticket is for, which may not be the one currently promoted. */
+export const getTicketYear = (data: TicketData): SummitYear =>
+  data.year ?? UNDATED_TICKET_YEAR;
 
 // object -> json string -> ascii to base64 -> (calc token) -> url encode
 // url decode -> base64 to ascii -> json parse -> object
@@ -22,7 +31,9 @@ const IsTicketData = (obj: unknown): obj is TicketData => {
     IsObject(obj) &&
     typeof obj.ticketNumber === 'number' &&
     typeof obj.isPresenter === 'boolean' &&
-    typeof obj.userId === 'string'
+    typeof obj.userId === 'string' &&
+    (obj.year === undefined ||
+      (typeof obj.year === 'string' && isSummitYear(obj.year)))
   );
 };
 

@@ -1,12 +1,13 @@
 import type { Metadata, NextPage } from 'next';
 import { IMG_HEIGHT, IMG_WIDTH } from '@/app/api/ticket/constants';
 import {
-  startDate,
+  summitStartDates,
   ticketYear,
   TICKET_DESIGN_VERSION
 } from '@/app/configConstants';
 import {
   checkToken,
+  getTicketYear,
   paramStringToData,
   ticketDataAndTokenToPageUrl
 } from '../utils';
@@ -49,12 +50,9 @@ const getPrefix = () => {
 
 const ticketDataToRouteUrl = (obj: TransferObject, prefix?: string) => {
   const b64Data = Buffer.from(JSON.stringify(obj)).toString('base64url');
-  // `v` busts the route's long, immutable image cache when the design or the
-  // year changes; it is ignored by the route and is not part of the signed
-  // token. The year is included because the signed data carries none, so the
-  // same person and ticket number in two years would otherwise share a URL
-  // and keep being served the earlier year's cached image.
-  const version = `${ticketYear}.${TICKET_DESIGN_VERSION}`;
+  // `v` busts the route's long, immutable image cache when the design changes;
+  // it is ignored by the route and is not part of the signed token.
+  const version = String(TICKET_DESIGN_VERSION);
   if (prefix) {
     const url = new URL('/api/ticket', prefix);
     url.searchParams.set('data', b64Data);
@@ -77,12 +75,13 @@ export async function generateMetadata({
   }
 
   const ogImageUrl = ticketDataToRouteUrl(ticketObj, getPrefix());
+  const year = getTicketYear(ticketObj.data);
 
   return {
     title: 'Ticket',
     openGraph: {
       title: 'My GLA Summit Ticket',
-      description: `I've got my ticket for the GLA Summit ${ticketYear}!\r\nGet yours at https://glasummit.org/ticket`,
+      description: `I've got my ticket for the GLA Summit ${year}!\r\nGet yours at https://glasummit.org/ticket`,
       type: 'website',
       images: [
         {
@@ -97,7 +96,7 @@ export async function generateMetadata({
       card: 'summary',
       site: '@GlaSummit',
       title: 'My GLA Summit Ticket',
-      description: `I've got my ticket for the GLA Summit ${ticketYear}!\r\nGet yours at https://glasummit.org/ticket`,
+      description: `I've got my ticket for the GLA Summit ${year}!\r\nGet yours at https://glasummit.org/ticket`,
       images: [
         {
           url: ogImageUrl,
@@ -156,6 +155,8 @@ const TicketPageContent: NextPage<PageProps> = async ({
     );
   }
 
+  const year = getTicketYear(transferObject.data);
+
   const nameString = [
     transferObject.data.firstName,
     transferObject.data.lastName
@@ -186,7 +187,7 @@ const TicketPageContent: NextPage<PageProps> = async ({
   // Use the encoding here, string parsing only (so no double-encoding).
   const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${thisPageUrl}`;
 
-  const twitterMessage = `I've got my ticket for the GLA Summit ${ticketYear}! Get yours at https://glasummit.org/ticket #GLASummit`;
+  const twitterMessage = `I've got my ticket for the GLA Summit ${year}! Get yours at https://glasummit.org/ticket #GLASummit`;
   const twitterShareUrl = new URL('https://twitter.com/intent/tweet');
   // Decode before passing, is encoded by URL method.
   twitterShareUrl.searchParams.set('url', decodeURIComponent(thisPageUrl));
@@ -214,6 +215,7 @@ const TicketPageContent: NextPage<PageProps> = async ({
     </div>
   );
 
+  const startDate = summitStartDates[year];
   const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
   const startMonth = startDate.toLocaleDateString('en-US', { month: 'long' });
   const endMonth = endDate.toLocaleDateString('en-US', { month: 'long' });
@@ -252,6 +254,14 @@ const TicketPageContent: NextPage<PageProps> = async ({
       {isSharedPage ? (
         <h3>
           This is {nameString}&apos;s ticket - get your own{' '}
+          <Link href='/ticket'>
+            <span className='link'>here</span>
+          </Link>
+          !
+        </h3>
+      ) : year !== ticketYear ? (
+        <h3>
+          This is your GLA Summit {year} ticket - get your {ticketYear} ticket{' '}
           <Link href='/ticket'>
             <span className='link'>here</span>
           </Link>

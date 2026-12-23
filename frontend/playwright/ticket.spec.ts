@@ -1,4 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
+import { createHmac } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/sb_databaseModels';
 import { ticketYear } from '@/app/configConstants';
@@ -185,6 +186,38 @@ test.describe('ticket sharing', () => {
       await anonContext.close();
     }
   });
+});
+
+// ── Tickets from earlier events ───────────────────────────────────────────────
+
+test('a link without a year shows a 2026 ticket, not the current one', async ({
+  page
+}) => {
+  // Links shared before the year was added to the signed data.
+  const data = {
+    firstName: 'Earlier',
+    lastName: 'Attendee',
+    ticketNumber: 7,
+    isPresenter: false,
+    userId: '00000000-0000-0000-0000-000000000000'
+  };
+  const token = createHmac('sha256', process.env.TICKET_KEY as string)
+    .update(JSON.stringify(data))
+    .digest('hex');
+  const encoded = Buffer.from(JSON.stringify({ data, token })).toString(
+    'base64url'
+  );
+
+  await page.goto(`/ticket/${encoded}`);
+  const img = page.getByRole('img', { name: 'My GLA Summit Ticket' });
+  await expect(img).toBeVisible({ timeout: 15000 });
+  // The year is in the share text. Read the HTML rather than the DOM: metadata
+  // is streamed, so the browser can hold two copies of a tag.
+  const html = await (await page.request.get(`/ticket/${encoded}`)).text();
+  expect(html).toContain('ticket for the GLA Summit 2026!');
+  expect(html).not.toContain(`ticket for the GLA Summit ${ticketYear}!`);
+  const image = await page.request.get((await img.getAttribute('src'))!);
+  expect(image.status()).toBe(200);
 });
 
 // ── Impersonation protection ──────────────────────────────────────────────────
