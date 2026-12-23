@@ -49,9 +49,12 @@ const getPrefix = () => {
 
 const ticketDataToRouteUrl = (obj: TransferObject, prefix?: string) => {
   const b64Data = Buffer.from(JSON.stringify(obj)).toString('base64url');
-  // `v` busts the route's long, immutable image cache when the design changes;
-  // it is ignored by the route and is not part of the signed token.
-  const version = String(TICKET_DESIGN_VERSION);
+  // `v` busts the route's long, immutable image cache when the design or the
+  // year changes; it is ignored by the route and is not part of the signed
+  // token. The year is included because the signed data carries none, so the
+  // same person and ticket number in two years would otherwise share a URL
+  // and keep being served the earlier year's cached image.
+  const version = `${ticketYear}.${TICKET_DESIGN_VERSION}`;
   if (prefix) {
     const url = new URL('/api/ticket', prefix);
     url.searchParams.set('data', b64Data);

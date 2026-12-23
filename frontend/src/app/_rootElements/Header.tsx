@@ -3,6 +3,23 @@ import NextImage from 'next/image';
 import { MenuBar } from '@/Components/MenuBar/MenuBar';
 import { UserMenuButton } from '../../Components/User/UserMenuButton';
 import { Suspense } from 'react';
+import { startDate } from '@/app/configConstants';
+import { FIXED_LOCALE, UTC_CLOCK, formatTime } from '@/lib/zonedTime';
+
+const EVENT_DURATION_MS = 24 * 60 * 60 * 1000;
+
+// e.g. "14 – 15 Jun 2027, 12:00 UTC". Reads correctly both before and after the
+// event, so it only changes with ticketYear. formatRange's spacing varies between
+// ICU versions, which is safe here because Header only renders on the server.
+const eventDateText = `${new Intl.DateTimeFormat(FIXED_LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC'
+}).formatRange(
+  startDate,
+  new Date(startDate.getTime() + EVENT_DURATION_MS)
+)}, ${formatTime(startDate, UTC_CLOCK, { withZoneName: true })}`;
 
 export const Header = () => {
   const logo = (
@@ -49,10 +66,7 @@ export const Header = () => {
           {logo}
           <div className='col-start-2 mx-auto text-center text-white xs:hidden md:flex  md:flex-col'>
             <h1 className={`text-h1s font-light`}>GLA Summit</h1>
-            <h4 className={`text-h4s font-normal`}>
-              {/* 23-24 June 2025, 12:00 UTC */}
-              31 Aug - 1 Sep 2026
-            </h4>
+            <h4 className={`text-h4s font-normal`}>{eventDateText}</h4>
           </div>
         </div>
       </header>

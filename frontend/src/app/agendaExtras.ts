@@ -102,5 +102,6 @@ export const agendaExtras: Record<SummitYear, AgendaExtra[]> = {
       start: '2026-09-01T03:00:00Z',
       end: '2026-09-01T04:00:00Z'
     }
-  ]
+  ],
+  '2027': []
 };

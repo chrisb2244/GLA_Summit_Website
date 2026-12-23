@@ -9,7 +9,7 @@ import TW_Speaker from '@/media/banners/speaker-tw-2026.png';
 import JKI_Logo from '@/media/JKI-Logo.webp';
 import NextImage, { StaticImageData } from 'next/image';
 import { estimateAspectRatio } from '@/lib/utils';
-import { MEDIA_BANNERS_AVAILABLE } from '@/app/configConstants';
+import { MEDIA_BANNERS_AVAILABLE, ticketYear } from '@/app/configConstants';
 import { CopyableTextBox } from '@/Components/Utilities/CopyableTextBox';
 import glaLogo from '../../../public/logo.png';
 
@@ -142,8 +142,8 @@ const MediaPage = () => {
       ) : (
         <div className='prose max-w-2xl text-center'>
           <p>
-            The GLA Summit Organizers are currently updating the banners for the
-            2026 event.
+            The GLA Summit Organizers are currently updating the banners for the{' '}
+            {ticketYear} event.
           </p>
           <p>We look forward to sharing the new banners with you soon.</p>
         </div>

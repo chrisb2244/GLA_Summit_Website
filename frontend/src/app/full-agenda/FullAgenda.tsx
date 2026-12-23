@@ -7,7 +7,7 @@ import { buildAgendaSlots } from '@/Components/Agenda/agendaSlots';
 import type { ContainerHint } from '@/Components/Agenda/AgendaCalculations';
 import type { AgendaExtra } from '@/app/agendaExtras';
 import { useFavouriteIds } from './useFavouriteIds';
-import { startDate } from '../configConstants';
+import { currentDisplayYear, summitStartDates } from '../configConstants';
 import { useViewType } from './useViewType';
 
 const SHOW_FAVOURITES = false;
@@ -76,7 +76,7 @@ export const FullAgenda = (props: {
       <div className={visibility('timeline')}>
         <Agenda
           slots={slots}
-          startDate={startDate}
+          startDate={summitStartDates[currentDisplayYear]}
           durationInHours={24}
           favourites={favouriteIds}
           containerHints={containerHints}

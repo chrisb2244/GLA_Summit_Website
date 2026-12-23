@@ -50,7 +50,7 @@ NEXT_IMAGE_ALLOW_LOCAL_IP=true                    # let the image optimizer fetc
 
 ### Feature flags & year constants
 
-`frontend/src/app/configConstants.ts` — toggle submission availability (`CAN_SUBMIT_PRESENTATION`, `CAN_SUBMIT_DRAFT`) and active year (`currentDisplayYear`, `submissionsForYear`).
+`frontend/src/app/configConstants.ts` — toggle submission availability (`CAN_SUBMIT_PRESENTATION`, `CAN_SUBMIT_DRAFT`) and active year (`currentDisplayYear`, `submissionsForYear`, `ticketYear`). The step-by-step for each phase of an event cycle (add year, announce, open/close submissions, programme, post-event) is in `docs/event-lifecycle.md`.
 
 ### Supabase clients
 
