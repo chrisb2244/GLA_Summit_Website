@@ -108,8 +108,7 @@ test.describe('Agenda', () => {
     async ({ page }) => {
       await page.goto('/full-agenda');
       // Wait for the specific blocks this test measures, not just for the
-      // agenda container: the page streams the agenda in behind a Suspense
-      // boundary.
+      // agenda container.
       for (const title of PARALLEL_AT_1600) {
         await expect(
           page.locator(`#presentations [title^="${title}."]`)
