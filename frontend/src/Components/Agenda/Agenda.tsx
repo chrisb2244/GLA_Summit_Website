@@ -11,8 +11,9 @@ import {
 import type { ContainerHint, PresentationSlot } from './AgendaCalculations';
 import { AgendaEntries } from './AgendaEntries';
 import { TimeMarkers } from './TimeMarkers';
-import { formatAgendaDate, type AgendaZone } from './agendaFormatting';
+import { AGENDA_DAY_FORMAT } from './agendaFormatting';
 import { useIsHydrated } from '@/Components/Utilities/useIsHydrated';
+import { clockFor, formatDate } from '@/lib/zonedTime';
 import type { PresentationModel } from '@/lib/databaseModels';
 
 export type ScheduledAgendaEntry = {
@@ -61,7 +62,7 @@ export const Agenda = (props: AgendaProps) => {
   // Times render against UTC until hydration is done and can safely switch to
   // the viewer's own clock. See `useIsHydrated`.
   const hydrated = useIsHydrated();
-  const zone: AgendaZone = hydrated ? 'local' : 'utc';
+  const clock = clockFor(hydrated ? 'local' : 'utc');
 
   const columnRef = useRef<HTMLDivElement | null>(null);
   const nowLineRef = useRef<HTMLDivElement | null>(null);
@@ -128,7 +129,7 @@ export const Agenda = (props: AgendaProps) => {
         className='border-primaryc sticky top-(--menu-bar-height) z-20 mb-1 flex items-center justify-between gap-2 border-b-2 bg-white px-2 py-1'
       >
         <span className='font-semibold'>
-          {formatAgendaDate(new Date(visibleCount), zone)}
+          {formatDate(visibleCount, clock, AGENDA_DAY_FORMAT)}
         </span>
         {nowIsInWindow && (
           <button
@@ -150,7 +151,7 @@ export const Agenda = (props: AgendaProps) => {
             startDate={props.startDate}
             durationInHours={durationInHours}
             pixelsPerMinute={PIXELS_PER_MINUTE}
-            zone={zone}
+            clock={clock}
           />
         </div>
         <div className='relative box-border grow' ref={columnRef}>
@@ -172,7 +173,7 @@ export const Agenda = (props: AgendaProps) => {
             windowEnd={new Date(endCount)}
             favourites={props.favourites}
             containerHints={props.containerHints}
-            zone={zone}
+            clock={clock}
           />
           {nowIsInWindow && (
             <div

@@ -6,12 +6,8 @@ import {
   type PlottedEntry,
   type PresentationSlot
 } from './AgendaCalculations';
-import {
-  describeEntry,
-  formatAgendaTimeRange,
-  kindLabel,
-  type AgendaZone
-} from './agendaFormatting';
+import { describeEntry, kindLabel } from './agendaFormatting';
+import { formatTimeRange, type Clock } from '@/lib/zonedTime';
 
 export type AgendaEntriesProps = {
   slots: PresentationSlot[];
@@ -20,7 +16,7 @@ export type AgendaEntriesProps = {
   windowEnd: Date;
   favourites?: string[];
   containerHints?: ContainerHint[];
-  zone: AgendaZone;
+  clock: Clock;
 };
 
 /**
@@ -45,10 +41,10 @@ const blockClassesByKind: Record<AgendaEntryKind, string> = {
 
 const EntryContent = ({
   entry,
-  zone
+  clock
 }: {
   entry: PlottedEntry;
-  zone: AgendaZone;
+  clock: Clock;
 }) => {
   const height = entry.style.height;
   const badge = kindLabel(entry.kind);
@@ -73,11 +69,11 @@ const EntryContent = ({
         )}
         {height >= SHOW_TIME_ABOVE_PX && (
           <span className='text-[0.65rem]'>
-            {formatAgendaTimeRange(entry.startTime, entry.endTime, zone)}
+            {formatTimeRange(entry.startTime, entry.endTime, clock)}
           </span>
         )}
       </span>
-      <span className='sr-only'>{describeEntry(entry, zone)}</span>
+      <span className='sr-only'>{describeEntry(entry, clock)}</span>
     </>
   );
 };
@@ -101,7 +97,7 @@ export const AgendaEntries = (props: AgendaEntriesProps) => {
         // Positioning lives on the outermost element so that the click target
         // has defined size.
         const className = `absolute flex items-center justify-center overflow-hidden ${blockClassesByKind[entry.kind]}${favourite}`;
-        const description = describeEntry(entry, props.zone);
+        const description = describeEntry(entry, props.clock);
 
         if (entry.link === null) {
           return (
@@ -111,7 +107,7 @@ export const AgendaEntries = (props: AgendaEntriesProps) => {
               style={entry.style}
               title={description}
             >
-              <EntryContent entry={entry} zone={props.zone} />
+              <EntryContent entry={entry} clock={props.clock} />
             </div>
           );
         }
@@ -124,7 +120,7 @@ export const AgendaEntries = (props: AgendaEntriesProps) => {
             style={entry.style}
             title={description}
           >
-            <EntryContent entry={entry} zone={props.zone} />
+            <EntryContent entry={entry} clock={props.clock} />
           </a>
         );
       })}

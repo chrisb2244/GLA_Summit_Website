@@ -3,13 +3,9 @@
 import Link from 'next/link';
 import { ListCard } from '@/Components/Layout/ListCard';
 import type { PresentationSlot } from './AgendaCalculations';
-import {
-  formatAgendaDate,
-  formatAgendaTimeRange,
-  kindLabel,
-  type AgendaZone
-} from './agendaFormatting';
+import { AGENDA_DAY_FORMAT, kindLabel } from './agendaFormatting';
 import { useIsHydrated } from '@/Components/Utilities/useIsHydrated';
+import { clockFor, formatDate, formatTimeRange } from '@/lib/zonedTime';
 
 const MINUTE = 60 * 1000;
 
@@ -41,7 +37,7 @@ export const AgendaList = (props: AgendaListProps) => {
   // so the boundaries have to fall in the same places on both sides of
   // hydration. Grouping by UTC day until then does that; the commit after
   // hydration regroups against the viewer's own calendar.
-  const zone: AgendaZone = useIsHydrated() ? 'local' : 'utc';
+  const clock = clockFor(useIsHydrated() ? 'local' : 'utc');
 
   const sorted = [...props.slots].sort(
     (a, b) =>
@@ -70,7 +66,7 @@ export const AgendaList = (props: AgendaListProps) => {
   return (
     <div className='flex flex-col space-y-4'>
       {groups.map((group) => {
-        const day = formatAgendaDate(group.startTime, zone);
+        const day = formatDate(group.startTime, clock, AGENDA_DAY_FORMAT);
         const startsNewDay = day !== previousDay;
         previousDay = day;
 
@@ -113,7 +109,7 @@ export const AgendaList = (props: AgendaListProps) => {
                       <span className='italic'>{speakerLine}</span>
                     )}
                     <span className='text-sm italic'>
-                      {formatAgendaTimeRange(slot.startTime, endTime, zone)} ·{' '}
+                      {formatTimeRange(slot.startTime, endTime, clock)} ·{' '}
                       {durationLabel(slot.durationMinutes)}
                     </span>
                   </ListCard>
