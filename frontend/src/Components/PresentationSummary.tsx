@@ -39,7 +39,11 @@ export const PresentationSummary = (props: PresentationProps) => {
 
   return (
     <ListCard className='flex flex-col'>
-      <Link href={`/presentations/${pres.presentationId}`} className='link'>
+      <Link
+        href={`/presentations/${pres.presentationId}`}
+        className='link'
+        prefetch={true}
+      >
         {pres.title}
       </Link>
       <div className='mb-0 flex flex-col -space-y-0.5 prose prose-sm'>

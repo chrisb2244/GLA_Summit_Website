@@ -13,7 +13,7 @@ export const YearNav = ({
     <div className='flex flex-row space-x-4 py-2'>
       {listedYears.map((y) => {
         return (
-          <Link key={y} href={`${basePath}/${y}` as Route}>
+          <Link key={y} href={`${basePath}/${y}` as Route} prefetch={true}>
             <Button type='button'>{y}</Button>
           </Link>
         );

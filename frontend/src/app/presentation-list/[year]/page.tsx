@@ -14,11 +14,15 @@ import { isSummitYear, summityears, SummitYear } from '@/lib/databaseModels';
 import { cacheTagForYear } from '@/lib/supabase/cacheTags';
 import { cacheLife, cacheTag } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { Suspense } from 'react';
 
 type PageProps = {
   params: satisfy<NextParams, Promise<{ year: string }>>;
 };
+
+// Links to this page prefetch its content (prefetch={true}), so keep that
+// prefetch on the static output. Otherwise the session read in the header's
+// user menu would make each visible link a request-time render.
+export const ensureStatic = 'prefetch';
 
 // Prerender the known summit years at build time. Without this the [year]
 // route is rendered on-demand, where the 'use cache' store is a per-instance
@@ -37,11 +41,10 @@ const PresentationsForYearPage = async (props: PageProps) => {
     redirect('/presentation-list');
   }
 
-  return (
-    <Suspense fallback={<p>Loading presentations...</p>}>
-      <PresentationsForYearPageContent year={year} />
-    </Suspense>
-  );
+  // No <Suspense>: the content is cached, so it is part of the prerendered HTML.
+  // React would hold back a boundary this large and show its fallback first,
+  // even though the content is already in the document.
+  return <PresentationsForYearPageContent year={year} />;
 };
 
 const PresentationsForYearPageContent = async ({
