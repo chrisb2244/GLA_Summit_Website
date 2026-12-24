@@ -21,13 +21,15 @@ const ATTENDEE_TICKET_NUMBER = 101;
 const PRESENTER_TICKET_NUMBER = 102;
 
 // Navigate to /ticket, wait for the redirect and for the ticket image to
-// finish loading (it arrives via SSR streaming), then return both the
-// resolved URL and the image locator.
+// finish loading, then return both the resolved URL and the image locator.
 const openTicket = async (page: Page) => {
   await page.goto('/ticket');
   await page.waitForURL(TICKET_PAGE_PATTERN, { timeout: 15000 });
   const img = page.getByRole('img', { name: 'My GLA Summit Ticket' });
   await expect(img).toBeVisible({ timeout: 15000 });
+  // The <img> reserves its aspect ratio, so it is visible before /api/ticket has
+  // responded. decode() waits for the image itself, and rejects if it is broken.
+  await img.evaluate((el: HTMLImageElement) => el.decode());
   return { url: page.url(), img };
 };
 

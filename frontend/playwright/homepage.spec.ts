@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { CAN_SUBMIT_PRESENTATION } from '@/app/configConstants';
+import { loadAllImages } from './utils';
 
 const homepageBaseline = CAN_SUBMIT_PRESENTATION
   ? 'homepage.png'
@@ -20,8 +21,9 @@ test.describe('Homepage tests', () => {
   });
 
   // Visual regression: capture the full homepage and diff future runs against
-  // this baseline. Playwright disables CSS animations/transitions and waits for
-  // the page to stabilise before capturing, so the screenshot is deterministic.
+  // this baseline. Playwright disables CSS animations/transitions, but its
+  // stability check only needs two matching captures, which a Suspense fallback
+  // can satisfy. Wait for the real content before capturing.
   // The small maxDiffPixelRatio tolerates sub-pixel antialiasing/font-rendering
   // noise without masking genuine layout changes. First run writes the baseline
   // (homepage-chromium-linux.png etc.); subsequent runs compare against it.
@@ -34,6 +36,7 @@ test.describe('Homepage tests', () => {
       await expect(page).toHaveTitle(/GLA Summit/);
       await expect(page.locator('text=Sponsored by NI')).toBeVisible();
       await expect(page.locator('#user')).toBeVisible();
+      await loadAllImages(page);
       await expect(page).toHaveScreenshot(homepageBaseline, {
         fullPage: true,
         maxDiffPixelRatio: 0.02
