@@ -19,7 +19,7 @@ const DraftEditPage = async ({ params }: { params: Promise<Params> }) => {
   const { id } = await params;
   const user = await getUser();
   if (!user) {
-    redirect('/login');
+    redirect(`/auth/login?redirectTo=/my-presentations/edit/${id}`);
   }
 
   // With both routes closed there is no action this form could still perform,

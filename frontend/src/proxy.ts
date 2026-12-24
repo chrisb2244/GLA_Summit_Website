@@ -10,8 +10,10 @@ export async function proxy(request: NextRequest) {
   const { response, user, supabase } = await updateSession(request);
   const targetPath = request.nextUrl.pathname;
 
-  const pathsRequiringLogin = ['/my-profile', '/my-presentations'];
-  const pathsRequiringOrganizer = ['/review-submissions', '/logs'];
+  // /logs only needs a login here: its own allow-list is log_viewers, which the
+  // page checks. A log viewer isn't necessarily an organizer.
+  const pathsRequiringLogin = ['/my-profile', '/my-presentations', '/logs'];
+  const pathsRequiringOrganizer = ['/review-submissions'];
   const pathsRequiringSomeAuth = [
     ...pathsRequiringLogin,
     ...pathsRequiringOrganizer
@@ -32,11 +34,19 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  const isOrganizer =
-    (await supabase.from('organizers').select('*').eq('id', user.id)).count !==
-    0;
-  if (!isOrganizer) {
-    return NextResponse.redirect(new URL('/access-denied', request.url));
+  // `count` is null unless requested, and also on an error: deny in that case.
+  const { count: organizerCount } = await supabase
+    .from('organizers')
+    .select('id', { head: true, count: 'exact' })
+    .eq('id', user.id);
+  if ((organizerCount ?? 0) === 0) {
+    const denied = NextResponse.redirect(
+      new URL('/access-denied', request.url)
+    );
+    // Keep any session cookies refreshed by updateSession. Dropping them would
+    // leave the browser with a used refresh token, and so log the user out.
+    response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+    return denied;
   }
 
   // is organizer, required organizer
