@@ -7,12 +7,12 @@ import {
   mdiTicket
 } from '@mdi/js';
 import { Icon } from '@mdi/react';
-import { JSX, Suspense } from 'react';
+import type { JSX } from 'react';
 import Link from 'next/link';
 import { getAvatarPublicUrl, type User } from '@/lib/databaseFunctions';
 import type { ProfileModel } from '@/lib/databaseModels';
 import { Route } from 'next';
-import { DefaultUserIcon, UserIcon } from './UserIcon';
+import { UserIcon } from './UserIcon';
 import { useRouter } from 'next/navigation';
 import { fullUrlToIconUrl } from '@/lib/utils';
 
@@ -103,9 +103,7 @@ export const UserMenu: React.FC<React.PropsWithChildren<UserMenuProps>> = (
         aria-label='User menu'
         className='flex h-full items-center justify-center px-3 hover:bg-secondaryc'
       >
-        <Suspense fallback={<DefaultUserIcon size='large' text={buttonText} />}>
-          <UserIcon src={avatarSrc} size='large' text={buttonText} />
-        </Suspense>
+        <UserIcon src={avatarSrc} size='large' text={buttonText} />
       </Popover.Button>
       <Transition
         enter='transition duration-250 ease-in'
