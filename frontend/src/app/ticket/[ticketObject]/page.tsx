@@ -1,12 +1,10 @@
 import type { Metadata, NextPage } from 'next';
 import { IMG_HEIGHT, IMG_WIDTH } from '@/app/api/ticket/constants';
-import {
-  startDate,
-  ticketYear,
-  TICKET_DESIGN_VERSION
-} from '@/app/configConstants';
+import { ticketYear, TICKET_DESIGN_VERSION } from '@/app/configConstants';
+import { formatEventDates } from '@/lib/eventDates';
 import {
   checkToken,
+  getTicketYear,
   paramStringToData,
   ticketDataAndTokenToPageUrl
 } from '../utils';
@@ -74,12 +72,13 @@ export async function generateMetadata({
   }
 
   const ogImageUrl = ticketDataToRouteUrl(ticketObj, getPrefix());
+  const year = getTicketYear(ticketObj.data);
 
   return {
     title: 'Ticket',
     openGraph: {
       title: 'My GLA Summit Ticket',
-      description: `I've got my ticket for the GLA Summit ${ticketYear}!\r\nGet yours at https://glasummit.org/ticket`,
+      description: `I've got my ticket for the GLA Summit ${year}!\r\nGet yours at https://glasummit.org/ticket`,
       type: 'website',
       images: [
         {
@@ -94,7 +93,7 @@ export async function generateMetadata({
       card: 'summary',
       site: '@GlaSummit',
       title: 'My GLA Summit Ticket',
-      description: `I've got my ticket for the GLA Summit ${ticketYear}!\r\nGet yours at https://glasummit.org/ticket`,
+      description: `I've got my ticket for the GLA Summit ${year}!\r\nGet yours at https://glasummit.org/ticket`,
       images: [
         {
           url: ogImageUrl,
@@ -153,6 +152,8 @@ const TicketPageContent: NextPage<PageProps> = async ({
     );
   }
 
+  const year = getTicketYear(transferObject.data);
+
   const nameString = [
     transferObject.data.firstName,
     transferObject.data.lastName
@@ -183,7 +184,7 @@ const TicketPageContent: NextPage<PageProps> = async ({
   // Use the encoding here, string parsing only (so no double-encoding).
   const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${thisPageUrl}`;
 
-  const twitterMessage = `I've got my ticket for the GLA Summit ${ticketYear}! Get yours at https://glasummit.org/ticket #GLASummit`;
+  const twitterMessage = `I've got my ticket for the GLA Summit ${year}! Get yours at https://glasummit.org/ticket #GLASummit`;
   const twitterShareUrl = new URL('https://twitter.com/intent/tweet');
   // Decode before passing, is encoded by URL method.
   twitterShareUrl.searchParams.set('url', decodeURIComponent(thisPageUrl));
@@ -211,26 +212,6 @@ const TicketPageContent: NextPage<PageProps> = async ({
     </div>
   );
 
-  const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
-  const startMonth = startDate.toLocaleDateString('en-US', { month: 'long' });
-  const endMonth = endDate.toLocaleDateString('en-US', { month: 'long' });
-  const getSuffixedDate = (date: number) => {
-    if (date === 1 || date === 21 || date === 31) return `${date}st`;
-    if (date === 2 || date === 22) return `${date}nd`;
-    if (date === 3 || date === 23) return `${date}rd`;
-    return `${date}th`;
-  };
-  const dateString =
-    startMonth === endMonth
-      ? `the ${getSuffixedDate(startDate.getDate())} and ${getSuffixedDate(
-          endDate.getDate()
-        )} of ${startMonth}`
-      : `the ${getSuffixedDate(
-          startDate.getDate()
-        )} of ${startMonth} and the ${getSuffixedDate(
-          endDate.getDate()
-        )} of ${endMonth}`;
-
   return (
     <div className='mx-auto my-2 flex flex-col items-center text-xl'>
       <div className='relative mx-auto my-4 max-w-full md:max-w-[700px]'>
@@ -254,10 +235,18 @@ const TicketPageContent: NextPage<PageProps> = async ({
           </Link>
           !
         </h3>
+      ) : year !== ticketYear ? (
+        <h3>
+          This is your GLA Summit {year} ticket - get your {ticketYear} ticket{' '}
+          <Link href='/ticket'>
+            <span className='link'>here</span>
+          </Link>
+          !
+        </h3>
       ) : (
         <div className='flex flex-col items-center'>
           <h3>You&apos;re all set to go!</h3>
-          <p>We can&apos;t wait to see you on {dateString}</p>
+          <p>We can&apos;t wait to see you on {formatEventDates(year)}</p>
           {icsElem}
           {shareElements}
         </div>

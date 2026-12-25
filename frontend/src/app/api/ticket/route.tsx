@@ -1,8 +1,12 @@
 import { ImageResponse } from 'next/og';
 import { IMG_WIDTH, IMG_HEIGHT } from './constants';
-import { ticketYear } from '@/app/configConstants';
 import { Ticket } from './Ticket';
-import { checkToken, paramStringToData } from '@/app/ticket/utils';
+import {
+  checkToken,
+  getTicketYear,
+  paramStringToData
+} from '@/app/ticket/utils';
+import type { SummitYear } from '@/lib/databaseModels';
 import { createAdminClient } from '@/lib/supabaseClient';
 import type { NextRequest } from 'next/server';
 import { readFile } from 'node:fs/promises';
@@ -26,6 +30,7 @@ export async function GET(request: NextRequest) {
   }
 
   const dataObj = transferObject.data;
+  const year = getTicketYear(dataObj);
 
   const robotoBoldData = await readFile(
     path.join(process.cwd(), 'public/assets/Roboto-Bold.ttf')
@@ -36,7 +41,7 @@ export async function GET(request: NextRequest) {
   ).then((buffer) => `data:image/svg+xml;base64,${buffer.toString('base64')}`);
 
   const isPresenter = dataObj.isPresenter;
-  const titles = isPresenter ? await getTitles(dataObj.userId) : null;
+  const titles = isPresenter ? await getTitles(dataObj.userId, year) : null;
 
   return new ImageResponse(
     (
@@ -47,6 +52,7 @@ export async function GET(request: NextRequest) {
         titles={titles}
         ticketNumber={dataObj.ticketNumber}
         logoData={logoData}
+        year={year}
       />
     ),
     {
@@ -64,14 +70,14 @@ export async function GET(request: NextRequest) {
   );
 }
 
-const getTitles = async (userId: string) => {
+const getTitles = async (userId: string, year: SummitYear) => {
   const supabase = createAdminClient();
   const titles = await supabase
     .from('presentation_submissions')
     .select(
       'title, presentation_presenters!inner(presenter_id), accepted_presentations!inner(year)'
     )
-    .eq('accepted_presentations.year', ticketYear)
+    .eq('accepted_presentations.year', year)
     .in('presentation_presenters.presenter_id', [userId])
     .then(({ data, error }) => {
       if (error) {

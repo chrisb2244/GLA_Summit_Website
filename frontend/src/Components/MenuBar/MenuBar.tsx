@@ -2,6 +2,7 @@ import type { Route } from 'next';
 import { DesktopMenuItems } from './DesktopMenuItems';
 import { MobileMenuItems } from './MobileMenuItems';
 import {
+  AGENDA_IS_CURRENT,
   CAN_SUBMIT_PRESENTATION,
   currentDisplayYear
 } from '@/app/configConstants';
@@ -16,17 +17,21 @@ export type MenuElement = {
 export const MenuBar = () => {
   const menuElements: MenuElement[] = [
     { title: 'Home', link: '/', showOnMobile: true, showOnDesktop: true },
-    {
-      title: 'Agenda',
-      link: '/full-agenda',
-      showOnMobile: true,
-      showOnDesktop: true
-    },
+    ...(AGENDA_IS_CURRENT
+      ? [
+          {
+            title: 'Agenda',
+            link: '/full-agenda',
+            showOnMobile: true,
+            showOnDesktop: true
+          }
+        ]
+      : []),
     ...(CAN_SUBMIT_PRESENTATION
       ? [
           {
             title: 'Submit a Presentation',
-            link: '/submit-presentation' as Route,
+            link: '/submit-presentation',
             showOnMobile: true,
             showOnDesktop: true
           }
@@ -34,14 +39,14 @@ export const MenuBar = () => {
       : []),
     {
       title: 'Presentations',
-      link: `/presentation-list/${currentDisplayYear}` as Route,
+      link: `/presentation-list/${currentDisplayYear}`,
       showOnMobile: true,
       showOnDesktop: true
     },
     // { title: 'Virtual Venue (Hopin)', link: 'https://hopin.com/events/gla-summit-2022', showOnMobile: true, showOnDesktop: true },
     {
       title: 'Presenters',
-      link: `/presenter-list/${currentDisplayYear}` as Route,
+      link: `/presenter-list/${currentDisplayYear}`,
       showOnMobile: true,
       showOnDesktop: true
     },

@@ -2,12 +2,14 @@ import { Metadata } from 'next';
 import { SponsorBar } from './_rootElements/SponsorBar';
 import { SubmitPresentationButton } from './_homepage/SubmitPresentationButton';
 // import { Button } from '@/Components/Form/Button';
-import { CAN_SUBMIT_PRESENTATION } from './configConstants';
+import { formatEventStartDay, formatEventStartTime } from '@/lib/eventDates';
+import { CAN_SUBMIT_PRESENTATION, ticketYear } from './configConstants';
+import { siteTitle } from './sharedMetadata';
 // import { Countdown } from './_rootElements/Countdown'
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'GLA Summit 2026'
+    absolute: siteTitle
   }
 };
 
@@ -57,17 +59,21 @@ export default async function Page() {
 
   return (
     <div className='prose prose-base mx-auto max-w-2xl text-justify xl:max-w-3xl'>
-      {/* <p className='prose-lg text-center'>
+      {/* Announcement / pre-event text. Swap with the post-event block below once the event has finished. */}
+      <p className='prose-lg text-center'>
         The GLA&nbsp;Summit Organizers are excited to announce the next
         GLA&nbsp;Summit, scheduled for 24 hours starting at{' '}
-        <span className='whitespace-nowrap'>31 August 2026 12:00 UTC!</span>
+        <span className='whitespace-nowrap'>
+          {formatEventStartDay(ticketYear)} {formatEventStartTime(ticketYear)}!
+        </span>
       </p>
       <p>
         We are excited to welcome advanced LabVIEW developers and Architects
         (certified or self-proclaimed) from around the world to network and
         participate in an inclusive, all-digital, free event.
-      </p> */}
-      <p className='prose-lg text-center'>
+      </p>
+      {/* Post-event text. */}
+      {/* <p className='prose-lg text-center'>
         The GLA Summit Organizers would like to thank all those
         <br />
         who presented at, or attended,
@@ -78,7 +84,7 @@ export default async function Page() {
         We were excited to welcome advanced LabVIEW developers and Architects
         (certified or self-proclaimed) from around the world to network and
         participate in an inclusive, all-digital, free event.
-      </p>
+      </p> */}
       {CAN_SUBMIT_PRESENTATION && <SubmitPresentationButton />}
       {/* <p>Our event ticketing system will open soon.</p> */}
       {/* <div>{ticketButton}</div> */}

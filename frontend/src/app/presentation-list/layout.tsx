@@ -1,5 +1,6 @@
 import { PageIntro } from '@/Components/Typography';
 import { YearNav } from '@/Components/YearNav';
+import { AGENDA_IS_CURRENT } from '@/app/configConstants';
 import Link from 'next/link';
 import React from 'react';
 
@@ -31,7 +32,7 @@ const PresentationListLayout = async ({
         Presentations below are grouped by year, and sorted by the first
         speaker&apos;s name.
       </PageIntro>
-      {agendaElem}
+      {AGENDA_IS_CURRENT && agendaElem}
 
       <YearNav basePath='/presentation-list' />
       <div className='shadow'>{children}</div>

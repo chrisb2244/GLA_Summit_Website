@@ -1,6 +1,7 @@
 import { redirect, RedirectType } from 'next/navigation';
 import { after } from 'next/server';
 import { ticketYear } from '@/app/configConstants';
+import type { SummitYear } from '@/lib/databaseModels';
 import { createServerClient } from '@/lib/supabaseServer';
 import { ticketDataAndTokenToPageUrl } from './utils';
 import { createHmac } from 'node:crypto';
@@ -14,6 +15,9 @@ export type TicketData = {
   ticketNumber: number;
   isPresenter: boolean;
   userId: string;
+  // Absent on tickets signed before the year was added: read it with
+  // getTicketYear (./utils) rather than directly.
+  year?: SummitYear;
 };
 
 export type TransferObject = {
@@ -127,7 +131,8 @@ const TicketGeneratorPageContent = async () => {
     lastName: profile.lastname,
     ticketNumber: ticket.ticket_number,
     isPresenter,
-    userId
+    userId,
+    year: ticketYear
   };
 
   const transferObject: TransferObject = {

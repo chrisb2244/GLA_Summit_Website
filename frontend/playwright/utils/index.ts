@@ -10,6 +10,7 @@ export {
   getLatestMessageForEmail
 } from './email';
 export type { TestEmailMessage } from './email';
+export { loadAllImages } from './images';
 export { loginOnPage } from './login';
 export { seedSharedPresentation } from './presentations';
 export { seedTicket } from './tickets';

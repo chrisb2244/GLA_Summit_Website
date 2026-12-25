@@ -1,17 +1,18 @@
 import { createEvent } from 'ics';
 import type { EventAttributes } from 'ics';
-import { ticketYear, startDate, eventUrl } from '@/app/configConstants';
+import { ticketYear, eventUrl } from '@/app/configConstants';
+import { EVENT_DURATION_HOURS, eventStart } from '@/lib/eventDates';
 import { dateToDateArray } from '@/lib/utils';
 
 export async function GET() {
-  const start = dateToDateArray(startDate);
+  const start = dateToDateArray(eventStart(ticketYear));
 
   const abstract = `Join us for the GLA Summit - a Global LabVIEW and Automated Test conference.`;
 
   const eventAttributes: EventAttributes = {
     start,
     startInputType: 'utc',
-    duration: { minutes: 24 * 60 },
+    duration: { minutes: EVENT_DURATION_HOURS * 60 },
     title: `GLA Summit ${ticketYear}`,
     description: abstract,
     url: eventUrl,

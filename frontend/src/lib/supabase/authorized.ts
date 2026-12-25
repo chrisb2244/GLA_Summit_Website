@@ -5,6 +5,10 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../sb_databaseModels';
 import { logToDb } from '../utils';
 
+/**
+ * Fetch the profiles for the given ids, in the order of `ids`. Ids without a
+ * visible profile are skipped.
+ */
 export const getPeople_Authed = async (
   ids: string[],
   client: SupabaseClient<Database>
@@ -25,7 +29,13 @@ export const getPeople_Authed = async (
     throw error;
   }
 
-  return data.map((person) => {
+  // `.in()` does not return rows in the order of its list.
+  const position = new Map(ids.map((id, idx) => [id, idx]));
+  const ordered = [...data].sort(
+    (a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0)
+  );
+
+  return ordered.map((person) => {
     const avatarUrl = person.avatar_url
       ? getAvatarPublicUrl(person.avatar_url, client)
       : null;

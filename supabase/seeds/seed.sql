@@ -408,11 +408,13 @@ INSERT INTO "public"."rejected_presentations" ("id") VALUES
 INSERT INTO "public"."ticket_sequences" ("year", "name") VALUES
 	('2024', 'public.ticket_sequence_2024'),
 	('2025', 'public.ticket_sequence_2025'),
-	('2026', 'public.ticket_sequence_2026')
+	('2026', 'public.ticket_sequence_2026'),
+	('2027', 'public.ticket_sequence_2027')
 ON CONFLICT DO NOTHING;
 CREATE SEQUENCE IF NOT EXISTS public.ticket_sequence_2024;
 CREATE SEQUENCE IF NOT EXISTS public.ticket_sequence_2025;
 CREATE SEQUENCE IF NOT EXISTS public.ticket_sequence_2026;
+CREATE SEQUENCE IF NOT EXISTS public.ticket_sequence_2027;
 
 
 --

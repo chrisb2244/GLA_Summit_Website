@@ -32,7 +32,8 @@ export const summityears = [
   '2022',
   '2024',
   '2025',
-  '2026'
+  '2026',
+  '2027'
 ] as const;
 declare let dummyYear: SummitYear;
 declare let summitCandidateYear: (typeof summityears)[number];

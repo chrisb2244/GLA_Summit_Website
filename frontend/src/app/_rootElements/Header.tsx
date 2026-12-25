@@ -3,6 +3,10 @@ import NextImage from 'next/image';
 import { MenuBar } from '@/Components/MenuBar/MenuBar';
 import { UserMenuButton } from '../../Components/User/UserMenuButton';
 import { Suspense } from 'react';
+import { ticketYear } from '@/app/configConstants';
+import { formatEventDates, formatEventStartTime } from '@/lib/eventDates';
+
+const eventDateText = `${formatEventDates(ticketYear, 'long')}, ${formatEventStartTime(ticketYear)}`;
 
 export const Header = () => {
   const logo = (
@@ -49,10 +53,7 @@ export const Header = () => {
           {logo}
           <div className='col-start-2 mx-auto text-center text-white xs:hidden md:flex  md:flex-col'>
             <h1 className={`text-h1s font-light`}>GLA Summit</h1>
-            <h4 className={`text-h4s font-normal`}>
-              {/* 23-24 June 2025, 12:00 UTC */}
-              31 Aug - 1 Sep 2026
-            </h4>
+            <h4 className={`text-h4s font-normal`}>{eventDateText}</h4>
           </div>
         </div>
       </header>

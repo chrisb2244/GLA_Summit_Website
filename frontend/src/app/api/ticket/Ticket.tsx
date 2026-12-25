@@ -1,7 +1,12 @@
 // This file must only use elements that can be rendered by next/og.
 // See https://github.com/vercel/satori for more information.
 
-import { ticketYear, startDate } from '@/app/configConstants';
+import type { SummitYear } from '@/lib/databaseModels';
+import {
+  EVENT_DURATION_HOURS,
+  formatEventDates,
+  formatEventStartTime
+} from '@/lib/eventDates';
 
 type TicketProps = {
   firstName: string;
@@ -10,10 +15,12 @@ type TicketProps = {
   logoData: string;
   isPresenter: boolean;
   titles: string[] | null | undefined;
+  year: SummitYear;
 };
 
 export const Ticket = (props: TicketProps) => {
-  const { firstName, lastName, ticketNumber, isPresenter, logoData } = props;
+  const { firstName, lastName, ticketNumber, isPresenter, logoData, year } =
+    props;
 
   // Titles as a list if the user is a presenter
   // Return a placeholder div otherwise to ensure spacing.
@@ -28,12 +35,6 @@ export const Ticket = (props: TicketProps) => {
       ) : null}
     </div>
   );
-
-  const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
-  const dateString = `${startDate.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric'
-  })} and ${endDate.toLocaleDateString('en-US', { day: 'numeric' })}`;
 
   return (
     <div
@@ -51,7 +52,7 @@ export const Ticket = (props: TicketProps) => {
           <h2 tw='my-1'>
             I&apos;M {isPresenter ? 'PRESENTING AT' : 'ATTENDING'} THE
           </h2>
-          <h1 tw='my-1'>GLA SUMMIT {ticketYear}</h1>
+          <h1 tw='my-1'>GLA SUMMIT {year}</h1>
           <div tw='border-2 border-white w-full h-0.5 my-2' />
           <h4 tw='my-0'>A Global LabVIEW and Automated Test Conference</h4>
         </div>
@@ -71,8 +72,10 @@ export const Ticket = (props: TicketProps) => {
           <img width={320} height={320} alt='GLA Summit Logo' src={logoData} />
         </div>
         <div tw='flex flex-col items-center justify-center mx-auto pt-8'>
-          <p tw='my-0'>{dateString}</p>
-          <p tw='my-0'>12:00 UTC for 24 hours</p>
+          <p tw='my-0'>{formatEventDates(year)}</p>
+          <p tw='my-0'>
+            {`${formatEventStartTime(year)} for ${EVENT_DURATION_HOURS} hours`}
+          </p>
         </div>
         <div tw='flex flex-col items-center mx-auto pt-8'>
           <p tw='my-0'>Get your ticket at</p>

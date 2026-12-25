@@ -1,3 +1,5 @@
+import { currentDisplayYear } from '@/app/configConstants';
+import { listedYears } from '@/lib/listedYears';
 import { getPeople, getAcceptedPresenterIds } from '@/lib/supabase/public';
 import { createAnonServerClient } from '@/lib/supabaseClient';
 import { MetadataRoute } from 'next';
@@ -55,22 +57,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   };
 
+  // Only the current year's lists still change.
+  const generateListEntries = (basePath: string): Entry[] =>
+    listedYears.map((year) =>
+      generateEntry(
+        `${basePath}/${year}`,
+        year === currentDisplayYear ? 'monthly' : 'never'
+      )
+    );
+
   const staticEntries: Entry[] = [
     generateEntry('/', 'weekly'),
     generateEntry('/full-agenda', 'monthly'),
     generateEntry('/our-team', 'yearly'),
     generateEntry('/panels/labview-and-python', 'never'),
     generateEntry('/panels/open-source', 'never'),
-    generateEntry('/presentation-list/2021', 'never'),
-    generateEntry('/presentation-list/2022', 'never'),
-    generateEntry('/presentation-list/2024', 'never'),
-    generateEntry('/presentation-list/2025', 'never'),
-    generateEntry('/presentation-list/2026', 'monthly'),
-    generateEntry('/presenter-list/2021', 'never'),
-    generateEntry('/presenter-list/2022', 'never'),
-    generateEntry('/presenter-list/2024', 'never'),
-    generateEntry('/presenter-list/2025', 'never'),
-    generateEntry('/presenter-list/2026', 'monthly')
+    ...generateListEntries('/presentation-list'),
+    ...generateListEntries('/presenter-list')
   ];
 
   /*

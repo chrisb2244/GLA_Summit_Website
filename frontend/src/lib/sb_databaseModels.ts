@@ -16,6 +16,7 @@ export type Database = {
           scheduled_for: string | null
           year: Database["public"]["Enums"]["summit_year"]
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           id: string
@@ -46,6 +47,7 @@ export type Database = {
           user_id: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           email: string
@@ -76,6 +78,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           presentation_id: string
           updated_at?: string
@@ -108,6 +111,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -131,6 +135,7 @@ export type Database = {
           container_id: string
           presentation_id: string
         }
+        ComputedFields: never
         Insert: {
           container_id: string
           presentation_id: string
@@ -167,6 +172,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -204,6 +210,7 @@ export type Database = {
           outcome: string
           presentation_id: string
         }
+        ComputedFields: never
         Insert: {
           forced_at?: string
           forced_by?: string | null
@@ -237,6 +244,7 @@ export type Database = {
           source: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           context?: Json | null
           created_at?: string
@@ -271,6 +279,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -287,6 +296,7 @@ export type Database = {
           firstname: string
           lastname: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -307,6 +317,7 @@ export type Database = {
         Row: {
           id: string
         }
+        ComputedFields: never
         Insert: {
           id: string
         }
@@ -330,6 +341,7 @@ export type Database = {
           presenter_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           declined_count?: number
           presentation_id: string
@@ -372,6 +384,7 @@ export type Database = {
           updated_at: string
           year: Database["public"]["Enums"]["summit_year"]
         }
+        ComputedFields: never
         Insert: {
           abstract: string
           consent_given_at?: string | null
@@ -410,6 +423,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -428,6 +442,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -452,6 +467,7 @@ export type Database = {
         Row: {
           id: string
         }
+        ComputedFields: never
         Insert: {
           id: string
         }
@@ -472,6 +488,7 @@ export type Database = {
         Row: {
           id: string
         }
+        ComputedFields: never
         Insert: {
           id: string
         }
@@ -494,6 +511,7 @@ export type Database = {
           presentation_id: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           last_downloaded?: string | null
           presentation_id: string
@@ -518,6 +536,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -533,6 +552,7 @@ export type Database = {
           updated_at: string
           vote: Database["public"]["Enums"]["organizer_vote"]
         }
+        ComputedFields: never
         Insert: {
           organizer_id: string
           presentation_id: string
@@ -567,6 +587,7 @@ export type Database = {
           name: string | null
           year: Database["public"]["Enums"]["summit_year"]
         }
+        ComputedFields: never
         Insert: {
           name?: string | null
           year: Database["public"]["Enums"]["summit_year"]
@@ -584,6 +605,7 @@ export type Database = {
           user_id: string
           year: Database["public"]["Enums"]["summit_year"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ticket_number: number
@@ -620,6 +642,7 @@ export type Database = {
           timezone_name: string
           use_24h_clock: boolean
         }
+        ComputedFields: never
         Insert: {
           id: string
           timezone_db: string
@@ -647,6 +670,7 @@ export type Database = {
           presentation_id: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           presentation_id: string
           url?: string | null
@@ -678,14 +702,17 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
-      current_user_emails: { Args: never; Returns: string[] }
+      current_user_emails: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       evaluate_submission: { Args: { v_pid: string }; Returns: string }
       force_submission_outcome: {
         Args: { v_outcome: string; v_pid: string }
         Returns: string
       }
       get_all_presentations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           abstract: string
           all_presenter_firstnames: string[]
@@ -705,7 +732,7 @@ export type Database = {
         Returns: string[]
       }
       get_my_submissions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           abstract: string
           all_firstnames: string[]
@@ -739,7 +766,7 @@ export type Database = {
         }
       }
       get_organizer_directory: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           firstname: string
           id: string
@@ -759,8 +786,11 @@ export type Database = {
           updated_at: string
         }[]
       }
-      is_organizer: { Args: never; Returns: boolean }
-      purge_synthetic_test_users: { Args: never; Returns: number }
+      is_organizer: { Args: Record<PropertyKey, never>; Returns: boolean }
+      purge_synthetic_test_users: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       resolve_account_email: {
         Args: { p_email: string }
         Returns: {
@@ -780,7 +810,7 @@ export type Database = {
         | "15 minutes"
         | "quiz"
         | "session-container"
-      summit_year: "2020" | "2021" | "2022" | "2024" | "2025" | "2026"
+      summit_year: "2020" | "2021" | "2022" | "2024" | "2025" | "2026" | "2027"
     }
     CompositeTypes: {
       presenter_info: {
@@ -800,12 +830,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -827,13 +857,12 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -852,13 +881,12 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -877,13 +905,12 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -896,11 +923,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -923,8 +950,7 @@ export const Constants = {
         "quiz",
         "session-container",
       ],
-      summit_year: ["2020", "2021", "2022", "2024", "2025", "2026"],
+      summit_year: ["2020", "2021", "2022", "2024", "2025", "2026", "2027"],
     },
   },
 } as const
-
