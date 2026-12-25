@@ -5,7 +5,6 @@ import type { ContainerHint } from '@/Components/Agenda/AgendaCalculations';
 import { currentDisplayYear } from '@/app/configConstants';
 import { agendaExtras } from '@/app/agendaExtras';
 import { createAnonServerClient } from '@/lib/supabaseClient';
-import { Suspense } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { CACHE_TAGS } from '@/lib/supabase/cacheTags';
 import { buildOpenGraph } from '@/app/sharedMetadata';
@@ -104,13 +103,11 @@ const SvrFullAgenda = async () => {
         )}
       </div>
       <div className='mb-[5vh] px-4'>
-        <Suspense fallback={<p>Loading agenda...</p>}>
-          <FullAgenda
-            fullAgenda={agendaAndHints.fullAgenda}
-            containerHints={agendaAndHints.containerHints ?? []}
-            extras={extras}
-          />
-        </Suspense>
+        <FullAgenda
+          fullAgenda={agendaAndHints.fullAgenda}
+          containerHints={agendaAndHints.containerHints ?? []}
+          extras={extras}
+        />
       </div>
     </>
   );

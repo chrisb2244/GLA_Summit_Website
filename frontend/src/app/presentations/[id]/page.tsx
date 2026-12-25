@@ -29,6 +29,11 @@ type PageProps = {
   >;
 };
 
+// Links to this page prefetch its content (prefetch={true}), so keep that
+// prefetch on the static output. Otherwise the session read in the header's
+// user menu would make each visible link a request-time render.
+export const ensureStatic = 'prefetch';
+
 export async function generateStaticParams(): Promise<{ id: string }[]> {
   const ids = await getPresentationIds();
   return ids.length > 0 ? ids : [{ id: '__placeholder__' }];
@@ -49,23 +54,34 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 }
 
-const PresentationsForYearPage: NextPage<PageProps> = (props) => {
+const PresentationPage: NextPage<PageProps> = async (props) => {
+  const { id } = await props.params;
+  if (id === '__placeholder__') {
+    notFound();
+  }
+
+  // A public presentation is cached, so it renders straight into the prerendered
+  // HTML. Inside a <Suspense>, React would hold back a long one and show the
+  // fallback first, even though the content is already in the document.
+  const isPublic = await getCachedPublicPresentation(id).then(
+    () => true,
+    () => false
+  );
+  if (isPublic) {
+    return <PresentationPageContent id={id} />;
+  }
+
+  // Not public: this needs the viewer's session, so it streams at request time.
+  // The content looks for a public presentation again, because this shell can be
+  // reused after the presentation has been accepted.
   return (
     <Suspense fallback={<p>Loading presentation...</p>}>
-      <PresentationsForYearPageContent {...props} />
+      <PresentationPageContent id={id} />
     </Suspense>
   );
 };
 
-const PresentationsForYearPageContent = async (props: PageProps) => {
-  const pId = (await props.params).id;
-  if (pId === '__placeholder__') {
-    notFound();
-  }
-  if (typeof pId !== 'string') {
-    return null;
-  }
-
+const PresentationPageContent = async ({ id: pId }: { id: string }) => {
   type PresentationReturn =
     | {
         redirect: {
@@ -148,4 +164,4 @@ const PresentationsForYearPageContent = async (props: PageProps) => {
   }
 };
 
-export default PresentationsForYearPage;
+export default PresentationPage;

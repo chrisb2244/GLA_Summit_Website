@@ -34,9 +34,7 @@ export const FullAgenda = (props: {
 
   const { shownView, setChosenView, visibility } = useViewType();
 
-  // `#presentations` is the readiness hook for playwright/accessibility.spec.ts,
-  // so it has to live on content inside the page's Suspense boundary: on the
-  // wrapper outside it, it resolved before the agenda had streamed in.
+  // `#presentations` is the readiness hook for playwright/accessibility.spec.ts.
   if (slots.length === 0) {
     return (
       <div id='presentations'>

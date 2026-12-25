@@ -13,7 +13,6 @@ test.describe('Presenter-list tests', () => {
     { tag: '@regression' },
     async ({ page }) => {
       await page.goto('/presenter-list/2024');
-      // The list can replace its Suspense fallback after the load event.
       await expect(
         page.getByRole('heading', { name: '2024 Presenters' })
       ).toBeVisible();

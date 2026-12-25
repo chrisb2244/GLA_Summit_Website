@@ -43,8 +43,7 @@ type A11yRoute = {
   awaitUrl?: RegExp;
   // A real-content locator that only appears once this route's Suspense
   // boundary resolves. Waited on before scanning so axe sees streamed content,
-  // not the "Loading…" fallback. Omit for synchronous routes (and for
-  // /auth/login|register, whose fallback already IS the real form).
+  // not the fallback. Omit for synchronous routes.
   ready?: (page: Page) => Locator;
 };
 
@@ -99,8 +98,14 @@ test.describe('Accessibility (WCAG A/AA): public pages', () => {
     { route: '/about-us' },
     { route: '/access-denied' },
     { route: '/auth-blocked' },
-    { route: '/auth/login' },
-    { route: '/auth/register' },
+    {
+      route: '/auth/login',
+      ready: (p) => p.getByRole('form', { name: 'Login Form' })
+    },
+    {
+      route: '/auth/register',
+      ready: (p) => p.getByRole('form', { name: 'Registration Form' })
+    },
     {
       route: '/auth/validateLogin',
       ready: (p) => p.getByRole('form', { name: 'Verification Code form' })

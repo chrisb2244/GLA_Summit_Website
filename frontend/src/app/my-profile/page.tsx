@@ -16,20 +16,28 @@ const ProfilePage = async () => {
       <div className='flex flex-col md:flex-row'>
         {/* Layout for the text boxes/form */}
         <div className='m-4 flex w-4/5 flex-col self-center md:self-start'>
-          <Suspense>
+          <Suspense fallback={<ProfileFormFallback />}>
             <ProfilePage_FormWrapper />
           </Suspense>
         </div>
 
         {/* Profile image */}
         <div className='flex min-h-[80vw] w-4/5 flex-col self-center md:min-h-[300px] md:w-1/5 '>
-          <Suspense>
+          <Suspense fallback={<ProfileImageFallback />}>
             <ProfilePage_ImageWrapper />
           </Suspense>
         </div>
       </div>
     </Wrapper>
   );
+};
+
+const ProfileFormFallback = () => {
+  return <div className='min-h-128 animate-pulse bg-gray-200' />;
+};
+
+const ProfileImageFallback = () => {
+  return <div className='grow animate-pulse bg-gray-200' />;
 };
 
 const getProfileData = cache(async (userId: string) => {

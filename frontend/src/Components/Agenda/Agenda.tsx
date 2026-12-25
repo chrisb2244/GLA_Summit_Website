@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  startTransition,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore
-} from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { ContainerHint, PresentationSlot } from './AgendaCalculations';
 import { AgendaEntries } from './AgendaEntries';
 import { TimeMarkers } from './TimeMarkers';
@@ -33,8 +26,21 @@ const MINUTE = 60 * 1000;
 /** Vertical scale of the timeline. The one dial for how tall the page gets. */
 const PIXELS_PER_MINUTE = 2;
 
-/** How often the now-line moves. Also how stale the "jump to now" target can be. */
+/** How often the now-line moves. */
 const NOW_TICK_MS = 30 * 1000;
+
+/**
+ * The wall clock as an external store. The server snapshot is null rather than
+ * the current time: reading the clock in a prerender excludes the component from
+ * the static HTML, and a server-rendered "now" could not match the client's.
+ */
+const subscribeToClock = (onChange: () => void) => {
+  const interval = setInterval(onChange, NOW_TICK_MS);
+  return () => clearInterval(interval);
+};
+/** Rounded down to the tick, because a snapshot must be stable between changes. */
+const getNow = () => Math.floor(Date.now() / NOW_TICK_MS) * NOW_TICK_MS;
+const getServerNow = () => null;
 
 /**
  * The day header reads its position from the DOM rather than from React state,
@@ -68,26 +74,14 @@ export const Agenda = (props: AgendaProps) => {
   const nowLineRef = useRef<HTMLDivElement | null>(null);
   const dayHeaderRef = useRef<HTMLDivElement | null>(null);
 
-  // Ticks so the now-line moves without a reload. Unlike before, the value is
-  // actually rendered — the line it was added for had been commented out.
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const interval = setInterval(
-      () => startTransition(() => setNow(new Date())),
-      NOW_TICK_MS
-    );
-    return () => clearInterval(interval);
-  }, []);
-
-  const nowCount = now.getTime();
-  const nowOffsetPx = ((nowCount - startCount) / MINUTE) * PIXELS_PER_MINUTE;
-
-  // Nothing clock-derived is rendered until hydration is over: the offset below
-  // is the wall clock scaled to sub-pixel precision, so a server-rendered line
-  // never agrees with the client's to the digit, and on the window's edges the
-  // two sides disagree about whether the line exists at all.
+  // Null until hydration is over, so nothing clock-derived is rendered before
+  // then. After that it ticks, so the now-line moves without a reload.
+  const nowCount = useSyncExternalStore(subscribeToClock, getNow, getServerNow);
   const nowIsInWindow =
-    hydrated && nowCount >= startCount && nowCount <= endCount;
+    nowCount !== null && nowCount >= startCount && nowCount <= endCount;
+  const nowOffsetPx = nowIsInWindow
+    ? ((nowCount - startCount) / MINUTE) * PIXELS_PER_MINUTE
+    : 0;
 
   // Which day the viewer is currently looking at. The window is 24 hours from
   // noon UTC, so it straddles local midnight for nearly everyone and the hour
